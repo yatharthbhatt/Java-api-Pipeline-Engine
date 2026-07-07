@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard — Enterprise Pipeline Manager</title>
+    <meta name="description" content="Real-time monitoring dashboard for Enterprise API & Pipeline Management System">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <span class="logo-icon">⚡</span>
+                <div class="logo-text">
+                    <h2>Pipeline Mgr</h2>
+                    <span class="version">v1.0.0</span>
+                </div>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="#overview" class="nav-item active" data-section="overview">
+                <span class="nav-icon">📊</span>
+                <span>Overview</span>
+            </a>
+            <a href="#pipelines" class="nav-item" data-section="pipelines">
+                <span class="nav-icon">🔄</span>
+                <span>Pipelines</span>
+            </a>
+            <a href="#jobs" class="nav-item" data-section="jobs">
+                <span class="nav-icon">📋</span>
+                <span>Jobs</span>
+            </a>
+            <a href="#endpoints" class="nav-item" data-section="endpoints">
+                <span class="nav-icon">🔗</span>
+                <span>Endpoints</span>
+            </a>
+            <a href="#logs" class="nav-item" data-section="logs">
+                <span class="nav-icon">📜</span>
+                <span>System Logs</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <div class="user-avatar" id="userAvatar">A</div>
+                <div class="user-details">
+                    <span class="user-name" id="displayUsername">Admin</span>
+                    <span class="user-role" id="displayRole">Administrator</span>
+                </div>
+            </div>
+            <a href="/login" class="nav-item logout-btn" onclick="localStorage.clear();">
+                <span class="nav-icon">🚪</span>
+                <span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Top Bar -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="menu-toggle" onclick="document.getElementById('sidebar').classList.toggle('collapsed')">☰</button>
+                <h1 class="page-title">Dashboard</h1>
+                <span class="live-badge">
+                    <span class="live-dot"></span> Live
+                </span>
+            </div>
+            <div class="topbar-right">
+                <span class="system-status" id="systemStatus">
+                    <span class="status-dot healthy"></span> System Healthy
+                </span>
+                <a href="/swagger-ui.html" class="topbar-btn" target="_blank">📄 API Docs</a>
+            </div>
+        </header>
+
+        <!-- Overview Section -->
+        <section id="section-overview" class="section active">
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #6366f1, #818cf8);">📊</div>
+                    <div class="stat-info">
+                        <span class="stat-label">Total Jobs</span>
+                        <span class="stat-value" id="statTotalJobs" th:text="${pipelineStats['totalJobs']}">0</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #10b981, #34d399);">✅</div>
+                    <div class="stat-info">
+                        <span class="stat-label">Completed</span>
+                        <span class="stat-value" id="statCompleted" th:text="${pipelineStats['completed']}">0</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #ef4444, #f87171);">❌</div>
+                    <div class="stat-info">
+                        <span class="stat-label">Failed</span>
+                        <span class="stat-value" id="statFailed" th:text="${pipelineStats['failed']}">0</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #f59e0b, #fbbf24);">⚡</div>
+                    <div class="stat-info">
+                        <span class="stat-label">Running</span>
+                        <span class="stat-value" id="statRunning" th:text="${pipelineStats['running']}">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3>API Traffic (24h)</h3>
+                        <span class="chart-badge" id="trafficTotal" th:text="'Total: ' + ${apiTraffic['totalRequests']}">Total: 0</span>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="trafficChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3>Pipeline Results</h3>
+                        <span class="chart-badge">Success vs Failure</span>
+                    </div>
+                    <div class="chart-body pie-chart-body">
+                        <canvas id="pipelineChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- System Health -->
+            <div class="health-card">
+                <div class="chart-header">
+                    <h3>System Health</h3>
+                    <span class="chart-badge" id="healthStatus">HEALTHY</span>
+                </div>
+                <div class="health-grid">
+                    <div class="health-item">
+                        <span class="health-label">Memory Usage</span>
+                        <div class="health-bar-container">
+                            <div class="health-bar" id="memoryBar" th:style="'width:' + ${systemHealth['memoryUsagePercent']} + '%'"></div>
+                        </div>
+                        <span class="health-value" id="memoryValue" th:text="${systemHealth['usedMemoryMB']} + ' / ' + ${systemHealth['maxMemoryMB']} + ' MB'">0 / 0 MB</span>
+                    </div>
+                    <div class="health-item">
+                        <span class="health-label">CPU Cores</span>
+                        <span class="health-value large" id="cpuCores" th:text="${systemHealth['availableProcessors']}">0</span>
+                    </div>
+                    <div class="health-item">
+                        <span class="health-label">Active Pipelines</span>
+                        <span class="health-value large" th:text="${totalPipelines}">0</span>
+                    </div>
+                    <div class="health-item">
+                        <span class="health-label">Dynamic Endpoints</span>
+                        <span class="health-value large" th:text="${totalEndpoints}">0</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pipelines Section -->
+        <section id="section-pipelines" class="section">
+            <div class="section-header">
+                <h2>Pipeline Configurations</h2>
+            </div>
+            <div class="table-card">
+                <table class="data-table" id="pipelinesTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Input Type</th>
+                            <th>Cron</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Jobs Section -->
+        <section id="section-jobs" class="section">
+            <div class="section-header">
+                <h2>Recent Pipeline Jobs</h2>
+                <button class="refresh-btn" onclick="refreshJobs()">🔄 Refresh</button>
+            </div>
+            <div class="table-card">
+                <table class="data-table" id="jobsTable">
+                    <thead>
+                        <tr>
+                            <th>Job ID</th>
+                            <th>Pipeline</th>
+                            <th>Status</th>
+                            <th>Progress</th>
+                            <th>Triggered By</th>
+                            <th>Created</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="job : ${recentJobs}">
+                            <td class="mono" th:text="${#strings.abbreviate(job.jobId, 12)}"></td>
+                            <td th:text="${job.pipelineConfig.name}"></td>
+                            <td>
+                                <span class="status-badge"
+                                      th:classappend="${job.status.name() == 'COMPLETED' ? 'success' : (job.status.name() == 'FAILED' ? 'error' : (job.status.name() == 'RUNNING' ? 'warning' : 'info'))}"
+                                      th:text="${job.status}">PENDING</span>
+                            </td>
+                            <td>
+                                <div class="progress-bar-mini">
+                                    <div class="progress-fill" th:style="${job.totalRows > 0 ? 'width:' + (job.processedRows * 100 / job.totalRows) + '%' : 'width:0%'}"></div>
+                                </div>
+                            </td>
+                            <td th:text="${job.triggeredBy}"></td>
+                            <td class="mono" th:text="${#temporals.format(job.createdAt, 'HH:mm:ss')}"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Endpoints Section -->
+        <section id="section-endpoints" class="section">
+            <div class="section-header">
+                <h2>Dynamic Endpoints</h2>
+            </div>
+            <div class="table-card">
+                <table class="data-table" id="endpointsTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Path</th>
+                            <th>Method</th>
+                            <th>Description</th>
+                            <th>Linked Pipeline</th>
+                            <th>Active</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Logs Section -->
+        <section id="section-logs" class="section">
+            <div class="section-header">
+                <h2>System Logs</h2>
+                <div class="log-controls">
+                    <button class="filter-btn active" onclick="filterLogs('ALL')">All</button>
+                    <button class="filter-btn" onclick="filterLogs('INFO')">Info</button>
+                    <button class="filter-btn" onclick="filterLogs('WARN')">Warn</button>
+                    <button class="filter-btn" onclick="filterLogs('ERROR')">Error</button>
+                    <button class="refresh-btn" onclick="refreshLogs()">🔄 Refresh</button>
+                </div>
+            </div>
+            <div class="log-terminal" id="logTerminal">
+                <div class="log-entry" th:each="log : ${recentLogs}">
+                    <span class="log-time" th:text="${#temporals.format(log.timestamp, 'HH:mm:ss.SSS')}"></span>
+                    <span class="log-level" th:classappend="${log.level}" th:text="${log.level}"></span>
+                    <span class="log-logger" th:text="${log.logger}"></span>
+                    <span class="log-msg" th:text="${log.message}"></span>
+                </div>
+                <div class="log-empty" th:if="${#lists.isEmpty(recentLogs)}">
+                    <p>No log entries yet. System logs will appear here in real-time.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script th:src="@{/js/dashboard.js}"></script>
+    <script th:inline="javascript">
+        // Pass server-side data to JS
+        const serverData = {
+            trafficLabels: /*[[${apiTraffic['labels']}]]*/ [],
+            trafficValues: /*[[${apiTraffic['values']}]]*/ [],
+            completed: /*[[${pipelineStats['completed']}]]*/ 0,
+            failed: /*[[${pipelineStats['failed']}]]*/ 0,
+            running: /*[[${pipelineStats['running']}]]*/ 0,
+            pending: /*[[${pipelineStats['pending']}]]*/ 0
+        };
+        initCharts(serverData);
+    </script>
+</body>
+</html>

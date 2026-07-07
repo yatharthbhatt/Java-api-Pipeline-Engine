@@ -1,0 +1,8 @@
+[
+  { "user_id": "u-001", "event": "login",      "page": "/dashboard", "duration_ms": "1200", "country": "IN" },
+  { "user_id": "u-002", "event": "page_view",  "page": "/pricing",   "duration_ms": "4300", "country": "US" },
+  { "user_id": "u-003", "event": "click",      "page": "/signup",    "duration_ms": "800",  "country": "GB" },
+  { "user_id": "u-001", "event": "page_view",  "page": "/reports",   "duration_ms": null,   "country": "IN" },
+  { "user_id": "u-004", "event": "logout",     "page": "/dashboard", "duration_ms": "150",  "country": "DE" },
+  { "user_id": "u-002", "event": "purchase",   "page": "/checkout",  "duration_ms": "9200", "country": "US" }
+]

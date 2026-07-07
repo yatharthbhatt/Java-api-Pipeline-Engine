@@ -1,0 +1,39 @@
+# ===== Secrets / environment =====
+.env
+.env.local
+*.pem
+*.key
+
+# ===== Maven build output =====
+target/
+!.mvn/wrapper/maven-wrapper.jar
+build/
+*.jar
+*.war
+
+# ===== Application runtime =====
+logs/
+*.log
+*.log.*
+*.db
+*.mv.db
+*.trace.db
+
+# ===== IDE / editor =====
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/*
+!.vscode/launch.json
+!.vscode/settings.json
+.classpath
+.project
+.settings/
+*.swp
+*~
+
+# ===== OS =====
+.DS_Store
+Thumbs.db
+desktop.ini

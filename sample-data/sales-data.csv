@@ -1,0 +1,9 @@
+order_id,customer,region,product,quantity,amount,order_date
+1001,Acme Corp,North,Widget A,10,2500.00,2026-01-05
+1002,Globex,South,Widget B,5,1200.50,2026-01-06
+1003,Initech,East,Widget A,,900.00,2026-01-06
+1004,Umbrella,West,Widget C,20,4800.00,2026-01-07
+1005,Stark Industries,North,Widget B,8,null,2026-01-08
+1006,Wayne Enterprises,South,Widget A,15,3750.00,2026-01-09
+1007,Cyberdyne,East,Widget C,3,720.00,2026-01-10
+1008,Soylent,West,Widget B,12,2880.00,2026-01-11
