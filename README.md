@@ -2,7 +2,7 @@
 
 A **unified API Gateway + asynchronous ETL pipeline engine** with real-time monitoring, built with Spring Boot. The API layer ingests data, immediately returns `202 Accepted` with a **Job ID**, and offloads heavy processing to a multithreaded pipeline engine with retry logic and live status tracking. A visual dashboard provides observability.
 
-> Semester mini-project demonstrating REST API design, JWT security, concurrency, scheduling, and observability.
+>Project demonstrating REST API design, JWT security, concurrency, scheduling, and observability.
 
 ---
 
